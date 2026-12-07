@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <meta name="theme-color" id="metaThemeColor" content="#172B4D"/>
+  <title>DRIVORA — Premium Self-Drive Car Rental</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet"/>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brandNavy: "#172B4D",
+            brandNavyDark: "#0F1E36",
+            brandTurquoise: "#16B8A6",
+            brandTurquoiseHover: "#0D9488",
+            brandAmber: "#FFB547",
+            bgLight: "#F5F7FA",
+            textMain: "#172033",
+            textMuted: "#718096"
+          },
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            display: ["Poppins", "Inter", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("drivora_theme_v1");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("metaThemeColor");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#0B1220" : "#172B4D");
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Custom App Styles -->
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body class="pb-24">
+
+  <!-- ======================================================================
+       TOP APP HEADER
+       ====================================================================== -->
+  <header class="app-header sticky top-0 z-50 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      
+      <!-- Brand Logo & Tagline -->
+      <div class="flex items-center gap-2 cursor-pointer flex-shrink-0" onclick="switchTab('home')">
+        <img src="images/logo-white.svg" alt="DRIVORA Logo" class="h-8 sm:h-9 w-auto object-contain" />
+      </div>
+
+      <!-- Right Header Actions: Location, Day/Dark Mood, Notification, Profile -->
+      <div class="flex items-center gap-2">
+        <!-- Location Pill -->
+        <button class="trigger-location-selector header-action-pill flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-full text-slate-200">
+          <span class="text-teal-400 text-sm">📍</span>
+          <span id="headerLocationText" class="truncate max-w-[92px] sm:max-w-[130px]">Indiranagar, BLR</span>
+          <span class="text-[10px] text-slate-400">▼</span>
+        </button>
+
+        <!-- Day / Dark Mood Toggle -->
+        <button id="headerThemeToggle"
+                type="button"
+                onclick="toggleThemeMode()"
+                class="theme-toggle-btn"
+                aria-label="Toggle Day and Dark Mode"
+                title="Switch Day / Dark Mode">
+          <span id="headerThemeIcon" class="theme-icon-spin text-sm">☀️</span>
+          <span id="headerThemeLabel" class="hidden sm:inline">Day</span>
+        </button>
+
+        <!-- Notification Bell -->
+        <button class="header-action-pill relative w-8 h-8 rounded-full flex items-center justify-center text-slate-200"
+                onclick="openModal('notificationsModal')"
+                aria-label="Notifications">
+          <span class="text-sm">🔔</span>
+          <span class="absolute -top-1 -right-1 w-4 h-4 bg-teal-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow">
+            2
+          </span>
+        </button>
+
+        <!-- Profile Avatar Button -->
+        <button id="headerAvatarBtn" class="relative w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 text-white font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-white/15"
+                onclick="handleHeaderProfileClick()"
+                aria-label="Profile">
+          <span id="headerAvatarText">AJ</span>
+          <span id="headerVerifiedBadge" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 text-slate-900 text-[8px] font-black rounded-full flex items-center justify-center border border-slate-900">✓</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN CONTENT SCREENS CONTAINER
+       ====================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 py-4">
+
+    <!-- ==================================================================
+         SCREEN 1: HOME
+         ================================================================== -->
+    <section id="screen-home" class="app-screen space-y-6">
+
+      <!-- Driver Greeting Banner -->
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-teal-600 mb-0.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Bengaluru Fleet Ready</span>
+          </div>
+          <h2 id="homeGreetingTitle" class="text-xl font-black text-[#172B4D] tracking-tight">Hello, Driver! 👋</h2>
+          <p class="text-xs text-[#718096] font-medium mt-0.5">Where would you like to drive today?</p>
+        </div>
+        <button onclick="switchTab('explore')" class="text-xs font-bold text-teal-600 bg-teal-50 px-3.5 py-2 rounded-xl border border-teal-100 flex items-center gap-1.5 shadow-sm hover:scale-[1.02] transition-transform">
+          Browse Fleet <span>→</span>
+        </button>
+      </div>
+
+      <!-- Luxury Hero Section -->
+      <div class="hero-cockpit rounded-3xl text-white p-6 shadow-xl">
+        <div class="hero-orb-teal"></div>
+        <div class="hero-orb-amber"></div>
+        <div class="relative z-10 max-w-sm">
+          <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-wider uppercase text-teal-300 bg-teal-900/60 px-3 py-1 rounded-full mb-3 border border-teal-400/30 backdrop-blur-sm">
+            ★ PREMIUM SELF-DRIVE
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
+            Your next adventure starts here.
+          </h1>
+          <p class="text-xs text-slate-300 mt-2 font-normal leading-relaxed">
+            Find the perfect car for every journey. Doorstep delivery across Bengaluru in 45 minutes.
+          </p>
+          <div class="mt-4 flex items-center gap-2.5">
+            <button onclick="switchTab('explore')" class="btn-primary px-5 py-2.5 text-xs flex items-center gap-1.5 shadow-lg">
+              Explore Cars <span>→</span>
+            </button>
+            <button onclick="openModal('offersModal')" class="bg-white/10 hover:bg-white/15 text-white border border-white/20 px-3.5 py-2.5 rounded-xl text-xs font-semibold backdrop-blur-sm transition-all">
+              Offers 🏷️
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Car Graphic -->
+        <div class="hero-car-float absolute -right-8 -bottom-6 w-56 sm:w-80 opacity-95 pointer-events-none">
+          <img src="images/cars/thar.svg" alt="Mahindra Thar" class="w-full object-contain filter drop-shadow-2xl" />
+        </div>
+      </div>
+
+      <!-- Search & Booking Card -->
+      <div class="surface-card rounded-3xl p-5">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-sm font-bold border border-teal-100">🔍</span>
+            <div>
+              <span class="font-extrabold text-sm text-[#172B4D] block leading-tight">Book a Self-Drive Car</span>
+              <span class="text-[10.5px] text-slate-400 font-medium">Instant confirmation • 40-pt inspected</span>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-100">
+            ✓ Zero Deposit
+          </span>
+        </div>
+
+        <!-- Search Fields Grid -->
+        <div class="space-y-3.5">
+          <!-- 1. Pickup Location -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              1. Pickup Location
+            </label>
+            <button class="trigger-location-selector surface-input w-full text-left p-3 rounded-2xl transition-colors flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-base">📍</span>
+                <span id="searchPickupLocDisplay" class="font-semibold text-xs text-slate-800">Indiranagar, Bengaluru</span>
+              </div>
+              <span class="text-xs text-teal-600 font-bold">Change</span>
+            </button>
+          </div>
+
+          <!-- 2. Dates & Times (2 Columns) -->
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Pickup Date & Time -->
+            <div class="surface-input p-3 rounded-2xl">
+              <label class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                2. Pickup Date & Time
+              </label>
+              <input type="date" id="searchPickupDate" class="w-full bg-transparent text-xs font-bold text-slate-800 outline-none mb-1"/>
+              <select id="searchPickupTime" class="w-full bg-transparent text-xs text-slate-600 font-semibold outline-none">
+                <option value="08:00">08:00 AM</option>
+                <option value="09:00">09:00 AM</option>
+                <option value="10:00" selected>10:00 AM</option>
+                <option value="11:00">11:00 AM</option>
+                <option value="12:00">12:00 PM</option>
+                <option value="14:00">02:00 PM</option>
+                <option value="16:00">04:00 PM</option>
+                <option value="18:00">06:00 PM</option>
+                <option value="20:00">08:00 PM</option>
+              </select>
+            </div>
+
+            <!-- Return Date & Time -->
+            <div class="surface-input p-3 rounded-2xl">
+              <label class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                3. Return Date & Time
+              </label>
+              <input type="date" id="searchReturnDate" class="w-full bg-transparent text-xs font-bold text-slate-800 outline-none mb-1"/>
+              <select id="searchReturnTime" class="w-full bg-transparent text-xs text-slate-600 font-semibold outline-none">
+                <option value="08:00">08:00 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="12:00">12:00 PM</option>
+                <option value="14:00">02:00 PM</option>
+                <option value="16:00">04:00 PM</option>
+                <option value="18:00" selected>06:00 PM</option>
+                <option value="20:00">08:00 PM</option>
+                <option value="22:00">10:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Duration Live Pill -->
+          <div class="flex items-center justify-between px-1">
+            <span id="searchDurationPill" class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-100">
+              ⏱️ Duration: 2 Days
+            </span>
+            <span class="text-[11px] text-slate-400 font-medium">Free cancellation up to 6h</span>
+          </div>
+
+          <!-- Large Search Cars Button -->
+          <button id="btnSearchCars" class="btn-primary w-full py-3.5 text-sm font-bold tracking-wide shadow-md flex items-center justify-center gap-2">
+            <span>Search Available Cars</span> <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Featured Categories -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-base text-[#172B4D]">Featured Categories</h3>
+          <button onclick="switchTab('explore')" class="text-xs font-bold text-teal-600 hover:text-teal-700">View All</button>
+        </div>
+        <div id="homeCategoriesContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Dynamically filled by JS -->
+        </div>
+      </div>
+
+      <!-- Popular Cars Section -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-extrabold text-base text-[#172B4D]">Popular Fleet</h3>
+            <p class="text-xs text-[#718096]">Ready for immediate ignition & doorstep drop</p>
+          </div>
+          <button onclick="switchTab('explore')" class="text-xs font-bold text-teal-600 hover:text-teal-700">View All →</button>
+        </div>
+        
+        <!-- Popular Cars Container -->
+        <div id="homePopularCarsContainer" class="car-listing-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+
+      <!-- Special Offers Promotional Banners -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-base text-[#172B4D]">Special Offers</h3>
+          <button onclick="openModal('offersModal')" class="text-xs font-bold text-teal-600">All Coupons →</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Promo 1 -->
+          <div class="coupon-ticket p-4 shadow-sm bg-gradient-to-r from-teal-50 to-emerald-50">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="bg-teal-600 text-white font-mono font-bold text-xs px-2 py-0.5 rounded">DRIVE15</span>
+                <h4 class="font-bold text-sm text-slate-900 mt-1.5">Get 15% OFF</h4>
+                <p class="text-[11.5px] text-slate-600 mt-0.5">Use code DRIVE15 on SUVs & Sedans</p>
+              </div>
+              <button onclick="copyCouponCode('DRIVE15')" class="px-3 py-1 bg-teal-600 text-white text-xs font-bold rounded-lg shadow-sm">
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <!-- Promo 2 -->
+          <div class="coupon-ticket p-4 shadow-sm bg-gradient-to-r from-amber-50 to-orange-50">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="bg-amber-500 text-white font-mono font-bold text-xs px-2 py-0.5 rounded">FIRST500</span>
+                <h4 class="font-bold text-sm text-slate-900 mt-1.5">First Booking – ₹500 OFF</h4>
+                <p class="text-[11.5px] text-slate-600 mt-0.5">Flat ₹500 off on your maiden trip</p>
+              </div>
+              <button onclick="copyCouponCode('FIRST500')" class="px-3 py-1 bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">
+                Copy
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why Choose DRIVORA? (4 Feature Cards) -->
+      <div class="surface-card rounded-3xl p-5">
+        <h3 class="font-extrabold text-base text-[#172B4D] mb-1">Why Choose DRIVORA?</h3>
+        <p class="text-xs text-[#718096] mb-4">The ultimate self-drive car rental guarantee</p>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Card 1 -->
+          <div class="surface-subtle p-3.5 rounded-2xl transition-transform hover:-translate-y-0.5">
+            <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-lg mb-2">🚚</div>
+            <h4 class="font-bold text-xs text-slate-900">Doorstep Delivery</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Delivered directly to your home or terminal</p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="surface-subtle p-3.5 rounded-2xl transition-transform hover:-translate-y-0.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-lg mb-2">🛡️</div>
+            <h4 class="font-bold text-xs text-slate-900">Well-Maintained Cars</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Sanitized, 40-point safety inspected</p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="surface-subtle p-3.5 rounded-2xl transition-transform hover:-translate-y-0.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-lg mb-2">⚡</div>
+            <h4 class="font-bold text-xs text-slate-900">Flexible Booking</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Hourly, daily, weekly plans with free cancellation</p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="surface-subtle p-3.5 rounded-2xl transition-transform hover:-translate-y-0.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-lg mb-2">📞</div>
+            <h4 class="font-bold text-xs text-slate-900">24/7 Customer Support</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Dedicated roadside assistance anywhere</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================================================================
+         SCREEN 2: EXPLORE CARS (Revv-inspired Listing)
+         ================================================================== -->
+    <section id="screen-explore" class="app-screen space-y-4 hidden">
+
+      <!-- Header & Subtitle -->
+      <div>
+        <h2 class="text-2xl font-black text-[#172B4D] tracking-tight">Find Your Perfect Ride</h2>
+        <p class="text-xs text-[#718096] font-medium mt-0.5">Explore premium self-drive cars available near you in Bengaluru.</p>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          🔍
+        </span>
+        <input type="text" id="exploreSearchInput"
+               placeholder="Search by car name, brand or type..."
+               class="surface-card w-full pl-10 pr-10 py-3 rounded-2xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-teal-500 focus:outline-none"/>
+        <button id="exploreSearchClearBtn"
+                type="button"
+                onclick="clearExploreSearch()"
+                class="hidden absolute inset-y-0 right-2 my-auto w-7 h-7 rounded-full bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center hover:bg-slate-200"
+                aria-label="Clear search">
+          ✕
+        </button>
+      </div>
+
+      <!-- Filter Chips (Horizontal Scroll) -->
+      <div id="exploreFilterChipsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Dynamically rendered by JS -->
+      </div>
+
+      <!-- Sort & Results Summary Bar -->
+      <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
+        <span id="exploreResultsCount" class="font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md">
+          12 Cars Available
+        </span>
+
+        <!-- Sort Dropdown -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400 font-medium">Sort:</span>
+          <select id="exploreSortSelect" onchange="setSortOption(this.value)" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none shadow-sm">
+            <option value="recommended">Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="popular">Most Popular</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cars Listing Grid -->
+      <div id="exploreCarsListContainer" class="car-listing-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
+        <!-- Dynamically rendered by JS -->
+      </div>
+
+    </section>
+
+    <!-- ==================================================================
+         SCREEN 3: WISHLIST (Saved Cars)
+         ================================================================== -->
+    <section id="screen-wishlist" class="app-screen space-y-4 hidden">
+      <div>
+        <h2 class="text-2xl font-black text-[#172B4D] tracking-tight">Saved Cars</h2>
+        <p class="text-xs text-[#718096] font-medium mt-0.5">Your shortlisted dream vehicles for upcoming getaways.</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="wishlistEmptyState" class="hidden py-16 text-center">
+        <div class="w-20 h-20 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">
+          🤍
+        </div>
+        <h4 class="text-lg font-bold text-slate-800">Your Wishlist is Empty</h4>
+        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Tap the heart icon on any car card to save it here for quick booking.</p>
+        <button onclick="switchTab('explore')" class="mt-4 px-5 py-2.5 btn-primary text-xs font-bold shadow-md">
+          Explore Cars Now
+        </button>
+      </div>
+
+      <!-- Saved Cars Grid -->
+      <div id="wishlistCarsContainer" class="car-listing-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Dynamically filled by JS -->
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SCREEN 4: MY BOOKINGS (Upcoming, Completed, Cancelled)
+         ================================================================== -->
+    <section id="screen-bookings" class="app-screen space-y-4 hidden">
+      <div>
+        <h2 class="text-2xl font-black text-[#172B4D] tracking-tight">My Bookings</h2>
+        <p class="text-xs text-[#718096] font-medium mt-0.5">Manage your upcoming and past self-drive reservations.</p>
+      </div>
+
+      <!-- Booking Tabs -->
+      <div class="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl">
+        <button class="booking-filter-tab flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-teal-600 text-white shadow-sm"
+                data-tab="UPCOMING" onclick="setBookingsTab('UPCOMING')">
+          Upcoming
+        </button>
+        <button class="booking-filter-tab flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-white text-slate-600"
+                data-tab="COMPLETED" onclick="setBookingsTab('COMPLETED')">
+          Completed
+        </button>
+        <button class="booking-filter-tab flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-white text-slate-600"
+                data-tab="CANCELLED" onclick="setBookingsTab('CANCELLED')">
+          Cancelled
+        </button>
+      </div>
+
+      <!-- Bookings Empty State -->
+      <div id="bookingsEmptyState" class="hidden py-14 text-center">
+        <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+          📅
+        </div>
+        <h4 class="text-base font-bold text-slate-800">No bookings in this tab</h4>
+        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Your reservations will appear here with live tracking & vouchers.</p>
+        <button onclick="switchTab('explore')" class="mt-4 px-4 py-2 btn-primary text-xs font-bold shadow-sm">
+          Book a Car Now
+        </button>
+      </div>
+
+      <!-- Bookings List -->
+      <div id="bookingsListContainer" class="space-y-3">
+        <!-- Dynamically rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SCREEN 5: PROFILE
+         ================================================================== -->
+    <section id="screen-profile" class="app-screen space-y-4 hidden">
+      <div>
+        <h2 class="text-2xl font-black text-[#172B4D] tracking-tight">My Profile</h2>
+        <p class="text-xs text-[#718096] font-medium mt-0.5">Account settings, KYC verification, and driver privileges.</p>
+      </div>
+
+      <!-- Customer Profile Card -->
+      <div class="hero-cockpit text-white rounded-3xl p-5 shadow-lg">
+        <div class="hero-orb-teal"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-4">
+            <div id="profileAvatarText" class="w-16 h-16 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 text-white font-black text-xl flex items-center justify-center shadow-md border-2 border-white/25">
+              AJ
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 id="profileUserName" class="font-extrabold text-base">Alex Johnson</h3>
+                <span id="profileUserTier" class="text-[10px] bg-amber-400/20 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-400/40">
+                  Gold Driver ⭐
+                </span>
+              </div>
+              <p id="profileUserEmail" class="text-xs text-slate-300 mt-0.5">alex.johnson@drivora.com</p>
+              <p id="profileUserPhone" class="text-xs text-slate-400 mt-0.5">+91 98450 12345</p>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-white/10 grid grid-cols-2 gap-3 text-center">
+            <div class="bg-white/5 rounded-xl p-2.5 border border-white/5">
+              <span class="text-[10px] text-slate-300 font-medium">Completed Trips</span>
+              <div id="profileTripsCount" class="font-bold text-sm text-teal-300">8 Trips</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5 border border-white/5">
+              <span class="text-[10px] text-slate-300 font-medium">Saved Fleet</span>
+              <div id="profileWishlistCount" class="font-bold text-sm text-amber-300">3 Saved</div>
+            </div>
+          </div>
+
+          <button onclick="openEditProfileModal()" class="w-full mt-3 py-2.5 bg-white/10 hover:bg-white/15 text-white text-xs font-semibold rounded-xl border border-white/20 transition-colors">
+            Edit Profile Information
+          </button>
+        </div>
+      </div>
+
+      <!-- Appearance & Mood Card (Day Mode / Dark Mode) -->
+      <div class="surface-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-lg">🎨</span>
+            <div>
+              <h4 class="font-extrabold text-sm text-slate-900">Appearance &amp; Mood</h4>
+              <p class="text-[11px] text-slate-500">Switch between Studio Day &amp; Midnight Dark</p>
+            </div>
+          </div>
+          <span id="profileMoodBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase bg-amber-50 text-amber-700 border border-amber-200">
+            DAY MODE
+          </span>
+        </div>
+
+        <div class="mood-segmented">
+          <button id="moodBtnLight" type="button" onclick="setThemeMode('light')" class="mood-option-btn active-day">
+            <span>☀️</span>
+            <span>Day Mode</span>
+          </button>
+          <button id="moodBtnDark" type="button" onclick="setThemeMode('dark')" class="mood-option-btn">
+            <span>🌙</span>
+            <span>Dark Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Driving License Two-Verification Card -->
+      <div id="profileLicenseCard" class="surface-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center text-lg">🪪</span>
+            <div>
+              <h4 class="font-extrabold text-sm text-slate-900">Driving License Verification</h4>
+              <p class="text-[11px] text-slate-500">2-Photo Identity Verification for Self-Drive</p>
+            </div>
+          </div>
+          <span id="profileLicenseBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase bg-emerald-100 text-emerald-800">
+            VERIFIED
+          </span>
+        </div>
+
+        <!-- Verified View Details -->
+        <div id="profileLicenseVerifiedView" class="space-y-3 pt-1">
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 block uppercase">License Number</span>
+              <span id="profileLicenseNumber" class="font-mono font-bold text-xs text-slate-800">KA-03-2022-0048192</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] font-bold text-slate-400 block uppercase">Status</span>
+              <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">✓ 2 Photos Verified</span>
+            </div>
+          </div>
+
+          <!-- Front & Back Thumbnails Side-by-Side -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 text-center cursor-pointer hover:border-teal-500 transition-colors" onclick="openViewLicenseModal('front')">
+              <span class="text-[10px] font-bold text-slate-500 block mb-1">Front Photo</span>
+              <div class="h-20 flex items-center justify-center bg-white rounded-lg overflow-hidden border border-slate-200">
+                <img id="profileThumbFront" src="images/dl-front-sample.svg" alt="Front DL" class="max-h-full max-w-full object-contain"/>
+              </div>
+              <span class="text-[9px] font-bold text-teal-600 mt-1 block">Tap to View 🔍</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 text-center cursor-pointer hover:border-teal-500 transition-colors" onclick="openViewLicenseModal('back')">
+              <span class="text-[10px] font-bold text-slate-500 block mb-1">Back Photo</span>
+              <div class="h-20 flex items-center justify-center bg-white rounded-lg overflow-hidden border border-slate-200">
+                <img id="profileThumbBack" src="images/dl-back-sample.svg" alt="Back DL" class="max-h-full max-w-full object-contain"/>
+              </div>
+              <span class="text-[9px] font-bold text-teal-600 mt-1 block">Tap to View 🔍</span>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button onclick="openViewLicenseModal('both')" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors">
+              Inspect License
+            </button>
+            <button onclick="openLicenseVerificationModal()" class="flex-1 py-2 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold rounded-xl transition-colors">
+              Update Photos
+            </button>
+          </div>
+        </div>
+
+        <!-- Unverified / Pending View -->
+        <div id="profileLicenseUnverifiedView" class="hidden space-y-3 pt-1">
+          <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            ⚠️ <strong>Verification Required:</strong> Upload clear photos of both Front &amp; Back of your Driving License to unlock self-drive booking and doorstep delivery.
+          </div>
+          <button onclick="openLicenseVerificationModal()" class="btn-primary w-full py-2.5 text-xs font-bold shadow-md flex items-center justify-center gap-2">
+            <span>📷</span> Upload Driving License (2 Photos)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Links List -->
+      <div class="surface-card rounded-3xl p-2 divide-y divide-slate-100">
+        <!-- Auth / Login Button (shown when logged out) -->
+        <button id="profileLoginBtn" onclick="openAuthModal('login')" class="w-full flex items-center justify-between p-3 hover:bg-teal-50 text-teal-700 transition-colors rounded-2xl hidden">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-base">🔑</span>
+            <span class="text-xs font-bold">Sign In / Register</span>
+          </div>
+          <span class="text-xs font-bold">Log In →</span>
+        </button>
+
+        <button onclick="switchTab('bookings')" class="w-full flex items-center justify-between p-3 hover:bg-slate-50 transition-colors rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center text-base">📅</span>
+            <span class="text-xs font-bold text-slate-800">My Bookings</span>
+          </div>
+          <span class="text-slate-400 text-xs">→</span>
+        </button>
+
+        <button onclick="switchTab('wishlist')" class="w-full flex items-center justify-between p-3 hover:bg-slate-50 transition-colors rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center text-base">❤️</span>
+            <span class="text-xs font-bold text-slate-800">My Wishlist</span>
+          </div>
+          <span class="text-slate-400 text-xs">→</span>
+        </button>
+
+        <button onclick="openModal('offersModal')" class="w-full flex items-center justify-between p-3 hover:bg-slate-50 transition-colors rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center text-base">🏷️</span>
+            <span class="text-xs font-bold text-slate-800">Offers and Coupons</span>
+          </div>
+          <span class="text-slate-400 text-xs">→</span>
+        </button>
+
+        <button onclick="openModal('helpSupportModal')" class="w-full flex items-center justify-between p-3 hover:bg-slate-50 transition-colors rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center text-base">📞</span>
+            <span class="text-xs font-bold text-slate-800">Help & 24/7 Roadside Support</span>
+          </div>
+          <span class="text-slate-400 text-xs">→</span>
+        </button>
+
+        <button onclick="openModal('termsModal')" class="w-full flex items-center justify-between p-3 hover:bg-slate-50 transition-colors rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center text-base">📄</span>
+            <span class="text-xs font-bold text-slate-800">Terms & Conditions</span>
+          </div>
+          <span class="text-slate-400 text-xs">→</span>
+        </button>
+
+        <button id="profileBackendRow" onclick="configureBackendServer()" class="w-full flex items-center justify-between p-3 hover:bg-slate-50 transition-colors rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center text-base">🌐</span>
+            <span class="text-xs font-bold text-slate-800">Backend Server</span>
+          </div>
+          <span id="backendStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Checking...</span>
+        </button>
+
+        <!-- Logout Button (shown when logged in) -->
+        <button id="profileLogoutBtn" onclick="handleLogout()" class="w-full flex items-center justify-between p-3 hover:bg-slate-50 text-slate-700 transition-colors rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center text-base">🚪</span>
+            <span class="text-xs font-bold">Log Out / Switch User</span>
+          </div>
+          <span class="text-slate-400 text-xs">→</span>
+        </button>
+
+        <button onclick="handleResetAllData()" class="w-full flex items-center justify-between p-3 hover:bg-rose-50 text-rose-600 transition-colors rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-base">🔄</span>
+            <span class="text-xs font-bold">Reset Demo App Data</span>
+          </div>
+          <span class="text-xs font-bold">Reset</span>
+        </button>
+      </div>
+
+      <div class="text-center text-[11px] text-slate-400 pt-2">
+        DRIVORA v1.0.0 • Premium Self-Drive Experience
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       FIXED BOTTOM NAVIGATION BAR
+       ====================================================================== -->
+  <nav class="bottom-nav">
+    <div class="max-w-md mx-auto flex items-center justify-around px-2">
+      <!-- 1. Home -->
+      <div class="nav-item active" data-tab="home">
+        <div class="nav-icon-wrapper">
+          <span class="text-lg">🏠</span>
+        </div>
+        <span>Home</span>
+      </div>
+
+      <!-- 2. Explore -->
+      <div class="nav-item" data-tab="explore">
+        <div class="nav-icon-wrapper">
+          <span class="text-lg">🚗</span>
+        </div>
+        <span>Explore</span>
+      </div>
+
+      <!-- 3. Wishlist -->
+      <div class="nav-item relative" data-tab="wishlist">
+        <div class="nav-icon-wrapper">
+          <span class="text-lg">❤️</span>
+        </div>
+        <span>Wishlist</span>
+        <span class="wishlist-count-badge absolute top-0.5 right-4 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center hidden">
+          0
+        </span>
+      </div>
+
+      <!-- 4. Bookings -->
+      <div class="nav-item" data-tab="bookings">
+        <div class="nav-icon-wrapper">
+          <span class="text-lg">📅</span>
+        </div>
+        <span>Bookings</span>
+      </div>
+
+      <!-- 5. Profile -->
+      <div class="nav-item" data-tab="profile">
+        <div class="nav-icon-wrapper">
+          <span class="text-lg">👤</span>
+        </div>
+        <span>Profile</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       MODAL 1: CAR DETAILS MODAL
+       ====================================================================== -->
+  <div id="carDetailsModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+
+      <!-- Header & Close -->
+      <div class="px-5 py-3 flex items-center justify-between border-b border-slate-100">
+        <div>
+          <h3 id="modalCarTitle" class="font-black text-lg text-slate-900">Mahindra Thar</h3>
+          <p id="modalCarVariant" class="text-xs text-slate-500">LX Hard Top 4x4 (2024)</p>
+        </div>
+        <button onclick="closeModal('carDetailsModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold hover:bg-slate-200">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Content Body -->
+      <div class="p-5 space-y-5 pb-28">
+        
+        <!-- Large Image Box -->
+        <div class="car-modal-studio rounded-2xl p-4 flex items-center justify-center min-h-[190px] shadow-inner">
+          <img id="modalCarImage" src="images/cars/thar.svg" alt="Car Preview" class="max-h-40 max-w-full object-contain filter drop-shadow-xl" />
+        </div>
+
+        <!-- Rating & Badges -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+            <span class="text-amber-500 text-sm">★</span>
+            <span id="modalCarRating">4.88 (342 trips)</span>
+          </div>
+          <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md">
+            ✓ Home Delivery Available
+          </span>
+        </div>
+
+        <!-- Key Specifications Grid -->
+        <div>
+          <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-500 mb-2">Specifications</h4>
+          <div id="modalSpecsGrid" class="grid grid-cols-3 gap-2">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Features Checklist -->
+        <div>
+          <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-500 mb-2">Included Features</h4>
+          <ul id="modalFeaturesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-500 mb-1">About This Vehicle</h4>
+          <p id="modalCarDescription" class="text-xs text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <!-- Price Breakdown Card -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2 text-xs">
+          <div class="font-bold text-slate-800 pb-1 border-b border-slate-200 flex justify-between">
+            <span>Price Breakdown</span>
+            <span id="modalBreakdownDays" class="text-teal-700 font-semibold">2 Days Rental</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Car Rental</span>
+            <span id="modalBreakdownRental" class="font-semibold text-slate-800">₹4,998</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Doorstep Delivery Fee</span>
+            <span id="modalBreakdownDelivery" class="font-semibold text-slate-800">₹199</span>
+          </div>
+          <div class="flex justify-between text-emerald-600 font-semibold">
+            <span>Special Discount Applied</span>
+            <span id="modalBreakdownDiscount">-₹500</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Refundable Deposit</span>
+            <span class="font-semibold text-teal-700">₹0 (Zero Deposit)</span>
+          </div>
+          <div class="flex justify-between font-extrabold text-sm text-slate-900 pt-2 border-t border-slate-200">
+            <span>Estimated Total</span>
+            <span id="modalBreakdownTotal" class="text-teal-700 font-black">₹4,697</span>
+          </div>
+        </div>
+
+        <!-- Delivery & Insurance Guarantee -->
+        <div class="p-3 bg-teal-50 rounded-xl border border-teal-100 flex items-center gap-3">
+          <span class="text-xl">🛡️</span>
+          <div class="text-[11px] text-teal-900 leading-tight">
+            <strong>DRIVORA Assurance:</strong> Full comprehensive insurance & 24/7 on-road mechanical support included.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sticky Bottom Book Bar -->
+      <div class="sheet-sticky-footer fixed bottom-0 left-0 right-0 max-w-lg mx-auto p-4 flex items-center justify-between shadow-2xl z-30">
+        <div>
+          <span class="text-[11px] text-slate-400 font-medium">Daily Rental</span>
+          <div class="flex items-baseline gap-1">
+            <span id="modalStickyPrice" class="text-xl font-black text-slate-900">₹2,499</span>
+            <span class="text-xs font-semibold text-slate-500">/day</span>
+          </div>
+        </div>
+        <button id="btnModalBookCar" class="btn-primary px-7 py-3 text-sm font-bold shadow-lg">
+          Book This Car →
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: MULTI-STEP BOOKING FLOW WIZARD
+       ====================================================================== -->
+  <div id="bookingWizardModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+
+      <!-- Wizard Header & Steps Indicator -->
+      <div class="px-5 py-3 border-b border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="prevBookingStep()" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+            ← Back
+          </button>
+          <span class="text-xs font-black text-slate-800 uppercase tracking-wider">Reserve Your Car</span>
+          <button onclick="closeModal('bookingWizardModal')" class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">
+            ✕
+          </button>
+        </div>
+
+        <!-- 4 Step Dots -->
+        <div class="flex items-center justify-between px-2">
+          <div id="stepDot-1" class="step-dot active">1</div>
+          <div id="stepConn-1" class="step-connector"></div>
+          <div id="stepDot-2" class="step-dot">2</div>
+          <div id="stepConn-2" class="step-connector"></div>
+          <div id="stepDot-3" class="step-dot">3</div>
+          <div id="stepConn-3" class="step-connector"></div>
+          <div id="stepDot-4" class="step-dot">4</div>
+        </div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1 px-1">
+          <span>Location</span>
+          <span>Dates</span>
+          <span>Plan</span>
+          <span>Summary</span>
+        </div>
+      </div>
+
+      <!-- Step Body Panes -->
+      <div class="p-5 pb-24 space-y-4">
+
+        <!-- STEP 1: SELECT PICKUP LOCATION -->
+        <div id="bookingStepPane-1" class="space-y-4">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Step 1: Select Pickup Location</h3>
+            <p class="text-xs text-slate-500">Choose doorstep delivery or pick up directly from a hub in Bengaluru.</p>
+          </div>
+
+          <!-- Delivery Mode Options -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="bookingManager.setDeliveryMode('doorstep')" class="p-2.5 rounded-xl border border-teal-600 bg-teal-50/50 text-center text-xs font-bold text-teal-800">
+              <span class="block text-base mb-0.5">🚚</span> Doorstep
+            </button>
+            <button onclick="bookingManager.setDeliveryMode('hub')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-bold text-slate-700">
+              <span class="block text-base mb-0.5">🏢</span> Hub Pickup
+            </button>
+            <button onclick="bookingManager.setDeliveryMode('airport')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-bold text-slate-700">
+              <span class="block text-base mb-0.5">✈️</span> Airport Drop
+            </button>
+          </div>
+
+          <!-- Locations Radio List -->
+          <div id="bookingLocationsList" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Custom Address Optional Input -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Specific Doorstep Address (Optional)</label>
+            <input type="text" id="bStepCustomAddress" placeholder="Flat / Building, Street name..."
+                   class="w-full p-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500"
+                   onchange="bookingManager.bookingState.customAddress = this.value"/>
+          </div>
+        </div>
+
+        <!-- STEP 2: SELECT DATE AND TIME -->
+        <div id="bookingStepPane-2" class="space-y-4 hidden">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Step 2: Select Date & Time</h3>
+            <p class="text-xs text-slate-500">Pick your travel window. Live validation ensures hassle-free scheduling.</p>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Pickup Date & Time -->
+            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Pickup Date & Time
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="date" id="bStepPickupDate" class="p-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800"/>
+                <input type="time" id="bStepPickupTime" class="p-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800"/>
+              </div>
+            </div>
+
+            <!-- Return Date & Time -->
+            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Return Date & Time
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="date" id="bStepReturnDate" class="p-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800"/>
+                <input type="time" id="bStepReturnTime" class="p-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800"/>
+              </div>
+            </div>
+
+            <!-- Live Validation & Duration Badge -->
+            <div id="bStepDurationBadge" class="p-3 bg-teal-50 text-teal-800 font-bold text-xs rounded-xl border border-teal-200 text-center">
+              Total Duration: 2 Days (48 Hours)
+            </div>
+            <div id="bStepDurationError" class="p-3 bg-rose-50 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 text-center hidden">
+              ⚠️ Return time must be after pickup time.
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: SELECT RENTAL PLAN -->
+        <div id="bookingStepPane-3" class="space-y-4 hidden">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Step 3: Select Rental Plan</h3>
+            <p class="text-xs text-slate-500">Customize fuel and distance packages to match your journey rules.</p>
+          </div>
+
+          <!-- Fuel Options -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Fuel Option</label>
+            <div class="grid grid-cols-2 gap-2">
+              <div id="planFuelWithout" onclick="selectRentalPlanOption('fuel', 'without-fuel')"
+                   class="p-3 rounded-2xl border-2 border-teal-600 bg-teal-50/40 cursor-pointer">
+                <span class="text-lg">⛽</span>
+                <h4 class="font-bold text-xs text-slate-800 mt-1">Without Fuel</h4>
+                <p class="text-[10.5px] text-slate-500 mt-0.5">Fill as you go. Most economical.</p>
+                <span class="inline-block mt-2 text-[10px] bg-slate-200 text-slate-700 font-bold px-1.5 py-0.5 rounded">Standard</span>
+              </div>
+              <div id="planFuelWith" onclick="selectRentalPlanOption('fuel', 'with-fuel')"
+                   class="p-3 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer hover:border-slate-300">
+                <span class="text-lg">⚡</span>
+                <h4 class="font-bold text-xs text-slate-800 mt-1">With Fuel</h4>
+                <p class="text-[10.5px] text-slate-500 mt-0.5">Includes fuel allowance.</p>
+                <span class="inline-block mt-2 text-[10px] bg-teal-100 text-teal-800 font-bold px-1.5 py-0.5 rounded">+₹400/day</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kilometre Limit Options -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Kilometre Package</label>
+            <div class="grid grid-cols-2 gap-2">
+              <div id="planKmLimited" onclick="selectRentalPlanOption('km', 'limited')"
+                   class="p-3 rounded-2xl border-2 border-teal-600 bg-teal-50/40 cursor-pointer">
+                <span class="text-lg">🛣️</span>
+                <h4 class="font-bold text-xs text-slate-800 mt-1">Limited Kms</h4>
+                <p class="text-[10.5px] text-slate-500 mt-0.5">300 km/day included (₹9/extra km).</p>
+                <span class="inline-block mt-2 text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">Best Value</span>
+              </div>
+              <div id="planKmUnlimited" onclick="selectRentalPlanOption('km', 'unlimited')"
+                   class="p-3 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer hover:border-slate-300">
+                <span class="text-lg">♾️</span>
+                <h4 class="font-bold text-xs text-slate-800 mt-1">Unlimited Kms</h4>
+                <p class="text-[10.5px] text-slate-500 mt-0.5">Drive anywhere without distance limits.</p>
+                <span class="inline-block mt-2 text-[10px] bg-teal-100 text-teal-800 font-bold px-1.5 py-0.5 rounded">+₹350/day</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: BOOKING SUMMARY & PAYMENT -->
+        <div id="bookingStepPane-4" class="space-y-4 hidden">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Step 4: Booking Summary</h3>
+            <p class="text-xs text-slate-500">Review vehicle details, apply coupons, and confirm demo reservation.</p>
+          </div>
+
+          <!-- Selected Vehicle Mini Preview Card -->
+          <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <img id="summaryCarImage" src="images/cars/thar.svg" alt="Car" class="w-16 h-12 object-contain" />
+            <div>
+              <h4 id="summaryCarName" class="font-extrabold text-sm text-slate-900">Mahindra Thar</h4>
+              <p id="summaryCarVariant" class="text-[11px] text-slate-500">LX Hard Top</p>
+            </div>
+          </div>
+
+          <!-- Schedule & Location Recap -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Pickup Location:</span>
+              <span id="summaryPickupLoc" class="font-bold text-slate-800">Indiranagar</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Pickup Time:</span>
+              <span id="summaryPickupTime" class="font-bold text-slate-800">10:00 AM</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Return Time:</span>
+              <span id="summaryReturnTime" class="font-bold text-slate-800">06:00 PM</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Duration:</span>
+              <span id="summaryDuration" class="font-bold text-teal-700">2 Days</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Chosen Plan:</span>
+              <span id="summaryPlan" class="font-bold text-slate-800">Without Fuel • Limited</span>
+            </div>
+          </div>
+
+          <!-- Driver Verification (KYC 2-Photo) Status in Booking -->
+          <div id="bookingKycStatusBox" class="p-3.5 rounded-2xl border flex items-center justify-between text-xs transition-colors bg-teal-50/60 border-teal-200">
+            <div class="flex items-center gap-2.5">
+              <span id="bookingKycIcon" class="text-xl">🪪</span>
+              <div>
+                <span class="font-bold text-slate-900 block" id="bookingKycTitle">Driving License KYC Verified</span>
+                <span class="text-[11px] text-slate-500" id="bookingKycSubtitle">Two photos (Front &amp; Back) approved</span>
+              </div>
+            </div>
+            <button id="bookingKycActionBtn" onclick="openLicenseVerificationModal()" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-[11px] rounded-lg transition-colors">
+              Verify
+            </button>
+          </div>
+
+          <!-- Coupon Promo Code Input -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Apply Discount Coupon</label>
+            <div class="flex gap-2">
+              <input type="text" id="inputCouponCode" placeholder="Enter coupon (e.g. DRIVE15)"
+                     class="flex-1 p-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono uppercase font-bold text-slate-800 focus:border-teal-500 outline-none"/>
+              <button onclick="handleApplyCoupon()" class="px-4 py-2.5 bg-[#172B4D] text-white text-xs font-bold rounded-xl active:scale-95">
+                Apply
+              </button>
+            </div>
+          </div>
+
+          <!-- Price Receipt -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Car Rental Charges</span>
+              <span id="summaryCarRental" class="font-bold text-slate-800">₹4,998</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Doorstep Delivery Charge</span>
+              <span id="summaryDeliveryFee" class="font-bold text-slate-800">₹199</span>
+            </div>
+            <div id="summaryDiscountRow" class="flex justify-between text-emerald-600 font-bold">
+              <span>Coupon Discount</span>
+              <span id="summaryDiscount">-₹500</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Refundable Security Deposit</span>
+              <span id="summarySecurityDeposit" class="font-bold text-teal-700">₹0</span>
+            </div>
+            <div class="flex justify-between text-sm font-black text-slate-900 pt-2 border-t border-slate-200">
+              <span>Total Payable</span>
+              <span id="summaryTotalAmount" class="text-teal-700 text-base">₹4,697</span>
+            </div>
+          </div>
+
+          <!-- Clear Demo Notice -->
+          <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-900 leading-snug">
+            ℹ️ <strong>Demo Simulation:</strong> This is a demonstration booking environment. No real funds will be charged or withdrawn.
+          </div>
+        </div>
+
+        <!-- STEP 5: CONFIRMATION SUCCESS SCREEN -->
+        <div id="bookingStepPane-5" class="py-6 text-center space-y-4 hidden">
+          <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-md">
+            ✓
+          </div>
+          <div>
+            <span class="text-[11px] font-bold tracking-wider text-emerald-600 uppercase bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+              Booking Confirmed
+            </span>
+            <h3 class="text-xl font-black text-slate-900 mt-2">Get Ready to Drive!</h3>
+            <p class="text-xs text-slate-500 mt-1">Your reservation has been booked and saved locally.</p>
+          </div>
+
+          <!-- Booking Voucher Summary Box -->
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs text-left space-y-2 max-w-sm mx-auto">
+            <div class="flex justify-between pb-1 border-b border-slate-200">
+              <span class="text-slate-500">Booking ID:</span>
+              <span id="confirmBookingId" class="font-mono font-black text-teal-700">DRV-849204</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Vehicle:</span>
+              <span id="confirmCarName" class="font-bold text-slate-800">Mahindra Thar</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Pickup Hub:</span>
+              <span id="confirmLocation" class="font-bold text-slate-800">Indiranagar</span>
+            </div>
+            <div class="flex justify-between pt-1 border-t border-slate-200 font-bold">
+              <span>Total Paid:</span>
+              <span id="confirmTotalPaid" class="text-teal-700 text-sm">₹4,697</span>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-2 max-w-sm mx-auto">
+            <button onclick="closeModal('bookingWizardModal'); switchTab('bookings');" class="btn-primary flex-1 py-3 text-xs font-bold shadow-md">
+              View in My Bookings
+            </button>
+            <button onclick="closeModal('bookingWizardModal'); switchTab('explore');" class="btn-secondary flex-1 py-3 text-xs font-bold">
+              Explore More Cars
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sticky Wizard Navigation Buttons -->
+      <div id="bookingWizardNavFooter" class="sheet-sticky-footer fixed bottom-0 left-0 right-0 max-w-lg mx-auto p-4 flex items-center justify-between z-30">
+        <button onclick="prevBookingStep()" class="btn-secondary px-5 py-2.5 text-xs font-bold">
+          Back
+        </button>
+        <button onclick="nextBookingStep()" class="btn-primary px-8 py-2.5 text-xs font-bold shadow-lg">
+          Continue →
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: LOCATION PICKER (Bengaluru Hubs)
+       ====================================================================== -->
+  <div id="locationPickerModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base text-slate-900">Select City Location</h3>
+          <p class="text-xs text-slate-500">Pick from our Bengaluru hubs or enter your location</p>
+        </div>
+        <button onclick="closeModal('locationPickerModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div id="locationPickerOptions" class="p-5 space-y-2 max-h-[70vh] overflow-y-auto">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: BOOKING VOUCHER (Pass / Details)
+       ====================================================================== -->
+  <div id="bookingVoucherModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">Digital Rental Voucher</h3>
+        <button onclick="closeModal('bookingVoucherModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <!-- Voucher Card -->
+        <div class="bg-gradient-to-br from-[#172B4D] to-[#0F1E36] text-white p-5 rounded-3xl shadow-xl space-y-3">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <span class="text-[10px] text-teal-300 font-mono tracking-widest uppercase">RESERVATION PASS</span>
+              <h4 id="voucherCarName" class="font-extrabold text-base">Mahindra Thar</h4>
+            </div>
+            <span id="voucherStatus" class="bg-teal-500 text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full uppercase">
+              UPCOMING
+            </span>
+          </div>
+
+          <div class="flex items-center justify-center py-2">
+            <img id="voucherCarImage" src="images/cars/thar.svg" alt="Car" class="max-h-24 object-contain filter drop-shadow-lg" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs border-t border-white/10 pt-3">
+            <div>
+              <span class="text-slate-400 text-[10px]">Booking Reference</span>
+              <div id="voucherBookingId" class="font-mono font-bold text-teal-300">DRV-849201</div>
+            </div>
+            <div>
+              <span class="text-slate-400 text-[10px]">Duration</span>
+              <div id="voucherDuration" class="font-bold">2 Days</div>
+            </div>
+            <div>
+              <span class="text-slate-400 text-[10px]">Plan Type</span>
+              <div id="voucherPlan" class="font-bold text-slate-200">Standard Plan</div>
+            </div>
+            <div>
+              <span class="text-slate-400 text-[10px]">Pickup Schedule</span>
+              <div id="voucherPickupDate" class="font-bold">23 Nov, 10:00 AM</div>
+            </div>
+            <div>
+              <span class="text-slate-400 text-[10px]">Return Schedule</span>
+              <div id="voucherReturnDate" class="font-bold">25 Nov, 06:00 PM</div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-white/10 text-xs">
+            <span class="text-slate-400 text-[10px]">Delivery Hub / Address</span>
+            <div id="voucherPickupLocation" class="font-medium text-slate-200">Indiranagar Hub, 100 Feet Road</div>
+          </div>
+
+          <div class="flex justify-between items-center pt-2 border-t border-white/10">
+            <div>
+              <span class="text-slate-400 text-[10px]">Total Paid (Demo)</span>
+              <div id="voucherTotal" class="font-black text-base text-teal-300">₹4,498</div>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-400 text-[10px]">Payment</span>
+              <div id="voucherPaymentMethod" class="font-semibold text-xs text-slate-200">UPI</div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="closeModal('bookingVoucherModal')" class="btn-primary w-full py-3 text-xs font-bold shadow-md">
+          Close Voucher
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 5: CANCEL BOOKING DIALOG
+       ====================================================================== -->
+  <div id="cancelBookingModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-sm mx-auto">
+      <div class="drag-pill"></div>
+      <div class="p-5 text-center space-y-3">
+        <div class="w-12 h-12 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto text-xl">
+          ⚠️
+        </div>
+        <h3 class="font-black text-base text-slate-900">Cancel Reservation?</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Are you sure you want to cancel booking <strong id="cancelModalBookingId" class="text-slate-800"></strong>? Free cancellation applies up to 6 hours before pickup.
+        </p>
+
+        <div class="text-left pt-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Reason for cancellation</label>
+          <select id="cancelReasonSelect" class="w-full p-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none font-semibold">
+            <option>Change of travel plans</option>
+            <option>Need a different vehicle model</option>
+            <option>Found alternative transportation</option>
+            <option>Emergency / Trip postponed</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2 pt-3">
+          <button onclick="closeModal('cancelBookingModal')" class="btn-secondary flex-1 py-2.5 text-xs font-bold">
+            Keep Booking
+          </button>
+          <button onclick="confirmCancelBooking()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors">
+            Confirm Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 6: EDIT PROFILE
+       ====================================================================== -->
+  <div id="editProfileModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">Edit Profile</h3>
+        <button onclick="closeModal('editProfileModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Full Name</label>
+          <input type="text" id="editProfileName" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500"/>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Email Address</label>
+          <input type="email" id="editProfileEmail" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500"/>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Phone Number</label>
+          <input type="text" id="editProfilePhone" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500"/>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Driving License Number</label>
+          <input type="text" id="editProfileLicense" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500 uppercase"/>
+        </div>
+        <div class="pt-3">
+          <button onclick="saveEditedProfile()" class="btn-primary w-full py-3 text-xs font-bold shadow-md">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 7: OFFERS & COUPONS SHEET
+       ====================================================================== -->
+  <div id="offersModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base text-slate-900">Coupons & Special Offers</h3>
+          <p class="text-xs text-slate-500">Apply promotional savings to your self-drive booking</p>
+        </div>
+        <button onclick="closeModal('offersModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div id="offersListContainer" class="p-5 space-y-3 max-h-[70vh] overflow-y-auto">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 8: HELP & 24/7 ROADSIDE SUPPORT
+       ====================================================================== -->
+  <div id="helpSupportModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">Help & Support</h3>
+        <button onclick="closeModal('helpSupportModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="p-4 bg-teal-50 rounded-2xl border border-teal-200 flex items-center justify-between">
+          <div>
+            <h4 class="font-bold text-sm text-teal-900">24/7 Roadside Emergency</h4>
+            <p class="text-[11px] text-teal-700 mt-0.5">Towing, mechanical assistance & puncture aid</p>
+          </div>
+          <a href="tel:18002008400" class="btn-primary px-3 py-2 text-xs font-bold">Call Now</a>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-500">Frequently Asked Questions</h4>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <div class="font-bold text-slate-800">What documents do I need to book?</div>
+            <div class="text-[11px] text-slate-500 mt-1">A valid Indian Driving License (minimum 1 year old) and an Aadhaar Card or Passport for instant digital KYC.</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <div class="font-bold text-slate-800">How does doorstep delivery work?</div>
+            <div class="text-[11px] text-slate-500 mt-1">Our DRIVORA fleet associate delivers the car right to your apartment, hotel, or office at your scheduled pickup time.</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <div class="font-bold text-slate-800">Is there a security deposit?</div>
+            <div class="text-[11px] text-slate-500 mt-1">Zero Security Deposit! We do not lock your funds. Safe and transparent self-drive experience.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 9: NOTIFICATIONS
+       ====================================================================== -->
+  <div id="notificationsModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">Notifications</h3>
+        <button onclick="closeModal('notificationsModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-2.5 text-xs">
+        <div class="p-3 bg-teal-50 rounded-xl border border-teal-100 flex items-start gap-3">
+          <span class="text-xl">🎉</span>
+          <div>
+            <div class="font-bold text-teal-900">Welcome to DRIVORA!</div>
+            <div class="text-[11px] text-teal-700 mt-0.5">Use code FIRST500 to enjoy ₹500 discount on your very first journey.</div>
+            <div class="text-[10px] text-teal-500 mt-1">10 mins ago</div>
+          </div>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-start gap-3">
+          <span class="text-xl">🚙</span>
+          <div>
+            <div class="font-bold text-slate-800">Thar Roxx 5-Door Now in Bengaluru Fleet</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">The all-new 5-door Thar Roxx is now available for doorstep delivery.</div>
+            <div class="text-[10px] text-slate-400 mt-1">2 hours ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 10: TERMS & PRIVACY
+       ====================================================================== -->
+  <div id="termsModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">Terms & Conditions</h3>
+        <button onclick="closeModal('termsModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-600 leading-relaxed max-h-[70vh] overflow-y-auto">
+        <p><strong>1. Driver Eligibility:</strong> The driver must be at least 21 years of age with a valid Driving License without endorsements.</p>
+        <p><strong>2. Fuel Policy:</strong> In "Without Fuel" bookings, please return the vehicle at the same fuel level as handed over.</p>
+        <p><strong>3. Speed Limits:</strong> In accordance with local motor vehicle guidelines, our vehicles are calibrated with government speed warnings.</p>
+        <p><strong>4. Insurance & Liability:</strong> Standard collision damage waiver and third-party insurance coverage are included in all bookings.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 11: USER AUTHENTICATION (LOGIN & REGISTRATION)
+       ====================================================================== -->
+  <div id="authModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+      
+      <!-- Modal Top Bar -->
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-[#172B4D] flex items-center justify-center text-teal-400 font-black text-xs">
+            D
+          </div>
+          <span class="font-black text-sm text-slate-900 tracking-tight">DRIVORA ACCOUNT</span>
+        </div>
+        <button onclick="closeModal('authModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold hover:bg-slate-200 transition-colors">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Auth Tab Buttons (Sign In / Register) -->
+        <div class="flex bg-slate-100 p-1 rounded-2xl">
+          <button id="authTabLogin" onclick="switchAuthTab('login')" class="flex-1 py-2 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-sm transition-all">
+            Sign In
+          </button>
+          <button id="authTabRegister" onclick="switchAuthTab('register')" class="flex-1 py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-900 transition-all">
+            Create Account
+          </button>
+        </div>
+
+        <!-- 1. LOGIN PANE -->
+        <div id="authLoginPane" class="space-y-3">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Welcome Back 👋</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Log in to manage bookings, wishlist, and verified driver perks.</p>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Email or Mobile Number</label>
+              <input type="text" id="loginIdentifier" placeholder="e.g. alex.johnson@drivora.com or 98450 12345" 
+                     class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500 text-slate-800"/>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-bold text-slate-700">Password</label>
+                <button type="button" onclick="togglePasswordVisibility('loginPassword', 'loginEyeIcon')" class="text-[11px] font-semibold text-teal-600 hover:text-teal-700">
+                  <span id="loginEyeIcon">Show</span>
+                </button>
+              </div>
+              <input type="password" id="loginPassword" placeholder="Enter your password" 
+                     class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500 text-slate-800"/>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <label class="flex items-center gap-2 cursor-pointer text-slate-600 text-[11px]">
+                <input type="checkbox" id="loginRememberMe" checked class="rounded text-teal-600 focus:ring-teal-500"/>
+                <span>Keep me signed in</span>
+              </label>
+              <button type="button" onclick="showToast('Password reset link sent to registered email', 'info')" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600">
+                Forgot password?
+              </button>
+            </div>
+
+            <button id="loginSubmitBtn" onclick="handleLoginSubmit()" class="btn-primary w-full py-3 text-xs font-bold shadow-md mt-2">
+              Log In to DRIVORA
+            </button>
+          </div>
+
+          <!-- Quick Demo Account Fast-Switchers -->
+          <div class="pt-2 border-t border-slate-100">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Demo Fast Login:</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="quickLogin('alex')" class="p-2.5 bg-teal-50/70 hover:bg-teal-100/70 border border-teal-200/80 rounded-xl text-left transition-colors">
+                <div class="font-bold text-[11px] text-teal-900">Alex Johnson ⭐</div>
+                <div class="text-[9px] text-teal-700">DL 2-Sided Verified</div>
+              </button>
+              <button onclick="quickLogin('rahul')" class="p-2.5 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200/80 rounded-xl text-left transition-colors">
+                <div class="font-bold text-[11px] text-amber-900">Rahul Sharma 🚗</div>
+                <div class="text-[9px] text-amber-700">Needs DL Verification</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. REGISTER PANE -->
+        <div id="authRegisterPane" class="space-y-3 hidden">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Create DRIVORA Account 🚗</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Register now. You will be asked to upload your Driving License next.</p>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Full Legal Name (as on Driving License)</label>
+              <input type="text" id="registerName" placeholder="e.g. Vikram Malhotra" 
+                     class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500 text-slate-800"/>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Email Address</label>
+              <input type="email" id="registerEmail" placeholder="e.g. vikram.m@example.com" 
+                     class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500 text-slate-800"/>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Mobile Phone (+91)</label>
+              <input type="tel" id="registerPhone" placeholder="+91 98765 43210" 
+                     class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500 text-slate-800"/>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-bold text-slate-700">Create Password</label>
+                <button type="button" onclick="togglePasswordVisibility('registerPassword', 'registerEyeIcon')" class="text-[11px] font-semibold text-teal-600 hover:text-teal-700">
+                  <span id="registerEyeIcon">Show</span>
+                </button>
+              </div>
+              <input type="password" id="registerPassword" placeholder="Minimum 6 characters" 
+                     class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold outline-none focus:border-teal-500 text-slate-800"/>
+            </div>
+
+            <label class="flex items-start gap-2 cursor-pointer text-slate-600 text-[11px] pt-1">
+              <input type="checkbox" id="registerAgeCheck" checked class="mt-0.5 rounded text-teal-600 focus:ring-teal-500"/>
+              <span>I confirm I am 21+ years of age and hold a valid Indian Driving License for light motor vehicles (LMV).</span>
+            </label>
+
+            <button id="registerSubmitBtn" onclick="handleRegisterSubmit()" class="btn-primary w-full py-3 text-xs font-bold shadow-md mt-2">
+              Create Account &amp; Proceed to Verification →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 12: DRIVING LICENSE PHOTO TWO-VERIFICATION (FRONT & BACK)
+       ====================================================================== -->
+  <div id="licenseVerificationModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+
+      <!-- Header -->
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-black text-base text-slate-900">Driving License Verification</h3>
+            <span class="bg-teal-50 text-teal-700 font-bold text-[10px] px-2 py-0.5 rounded-full border border-teal-200">
+              2-PHOTO KYC
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Upload clear photos of both Front &amp; Back of your Driving License.</p>
+        </div>
+        <button onclick="closeModal('licenseVerificationModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold hover:bg-slate-200 transition-colors">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
+
+        <!-- Onboarding Notice Banner -->
+        <div class="p-3 bg-gradient-to-r from-teal-50 to-blue-50 border border-teal-200/80 rounded-2xl flex items-start gap-2.5">
+          <span class="text-xl">🛡️</span>
+          <div class="leading-relaxed">
+            <span class="font-bold text-slate-900 block text-xs">Two-Verification Step Required</span>
+            <span class="text-[11px] text-slate-600">To maintain safety and zero security deposit, upload original photos of both the <strong>Front</strong> (Name &amp; Photo) and <strong>Back</strong> (LMV Class &amp; Address).</span>
+          </div>
+        </div>
+
+        <!-- 1-Click Fast Auto-Fill Demo Button -->
+        <button type="button" onclick="loadSampleLicensePhotos()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2 border border-slate-200 transition-colors shadow-sm">
+          <span>✨</span> Auto-Fill Sample DL Photos (Front &amp; Back)
+        </button>
+
+        <!-- PHOTO UPLOAD SLOT 1: FRONT PHOTO -->
+        <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-slate-200 space-y-2.5 transition-all" id="frontUploadBox">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-[#172B4D] text-white font-bold text-[10px] flex items-center justify-center">1</span>
+              <span class="font-extrabold text-slate-900 text-xs">Driving License — Front Side Photo</span>
+            </div>
+            <span id="frontUploadBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Photo Required
+            </span>
+          </div>
+
+          <p class="text-[11px] text-slate-500">Must clearly show your portrait photo, full legal name, and DL registration number.</p>
+
+          <!-- Hidden File Input for Front -->
+          <input type="file" id="frontLicenseInput" accept="image/*" class="hidden" onchange="handleLicenseFileChange(event, 'front')"/>
+
+          <!-- Dropzone Button -->
+          <div id="frontUploadZone" onclick="triggerFileInput('frontLicenseInput')" 
+               class="p-4 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-center space-y-1.5 transition-colors border border-slate-200/70">
+            <div class="text-2xl">📷</div>
+            <div class="font-bold text-slate-700 text-xs">Tap to Capture or Upload Front Photo</div>
+            <div class="text-[10px] text-slate-400">Supports PNG, JPG, WebP up to 10MB</div>
+          </div>
+
+          <!-- Preview Container -->
+          <div id="frontPreviewContainer" class="hidden space-y-2">
+            <div class="relative bg-slate-900/5 rounded-xl p-2 border border-slate-200 flex items-center justify-center overflow-hidden">
+              <img id="frontPreviewImg" src="" alt="Driving License Front" class="max-h-44 w-auto rounded-lg object-contain shadow-sm"/>
+            </div>
+            <div class="flex justify-between items-center text-[11px]">
+              <span class="text-emerald-700 font-bold flex items-center gap-1">✓ Front Photo Selected</span>
+              <button type="button" onclick="triggerFileInput('frontLicenseInput')" class="text-teal-700 font-bold hover:underline">
+                Change Photo ↺
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHOTO UPLOAD SLOT 2: BACK PHOTO -->
+        <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-slate-200 space-y-2.5 transition-all" id="backUploadBox">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-[#172B4D] text-white font-bold text-[10px] flex items-center justify-center">2</span>
+              <span class="font-extrabold text-slate-900 text-xs">Driving License — Back Side Photo</span>
+            </div>
+            <span id="backUploadBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Photo Required
+            </span>
+          </div>
+
+          <p class="text-[11px] text-slate-500">Must show vehicle class authorizations (LMV), permanent address, and RTO barcode.</p>
+
+          <!-- Hidden File Input for Back -->
+          <input type="file" id="backLicenseInput" accept="image/*" class="hidden" onchange="handleLicenseFileChange(event, 'back')"/>
+
+          <!-- Dropzone Button -->
+          <div id="backUploadZone" onclick="triggerFileInput('backLicenseInput')" 
+               class="p-4 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-center space-y-1.5 transition-colors border border-slate-200/70">
+            <div class="text-2xl">📸</div>
+            <div class="font-bold text-slate-700 text-xs">Tap to Capture or Upload Back Photo</div>
+            <div class="text-[10px] text-slate-400">Supports PNG, JPG, WebP up to 10MB</div>
+          </div>
+
+          <!-- Preview Container -->
+          <div id="backPreviewContainer" class="hidden space-y-2">
+            <div class="relative bg-slate-900/5 rounded-xl p-2 border border-slate-200 flex items-center justify-center overflow-hidden">
+              <img id="backPreviewImg" src="" alt="Driving License Back" class="max-h-44 w-auto rounded-lg object-contain shadow-sm"/>
+            </div>
+            <div class="flex justify-between items-center text-[11px]">
+              <span class="text-emerald-700 font-bold flex items-center gap-1">✓ Back Photo Selected</span>
+              <button type="button" onclick="triggerFileInput('backLicenseInput')" class="text-teal-700 font-bold hover:underline">
+                Change Photo ↺
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- License Metadata Inputs -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">License Details</span>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Driving License Number</label>
+            <input type="text" id="verificationLicenseNumber" placeholder="e.g. KA-03-2022-0048192" 
+                   class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-mono uppercase font-bold text-slate-800 outline-none focus:border-teal-500"/>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Date of Expiry</label>
+              <input type="date" id="verificationExpiryDate" value="2032-08-14" 
+                     class="w-full p-2 bg-white border border-slate-200 rounded-xl font-semibold text-slate-800 outline-none focus:border-teal-500"/>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Date of Birth</label>
+              <input type="date" id="verificationDob" value="1994-06-12" 
+                     class="w-full p-2 bg-white border border-slate-200 rounded-xl font-semibold text-slate-800 outline-none focus:border-teal-500"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Scanning Animation Indicator -->
+        <div id="licenseScanningIndicator" class="hidden p-4 bg-teal-900 text-white rounded-2xl text-center space-y-2 animate-pulse">
+          <div class="text-2xl animate-spin inline-block">⚡</div>
+          <div class="font-black text-sm">Verifying Two-Photo Driving License...</div>
+          <div class="text-[11px] text-teal-200">Matching front face portrait with DL database &amp; validating LMV vehicle class...</div>
+        </div>
+
+        <!-- Submission Buttons -->
+        <div class="pt-2 space-y-2">
+          <button id="submitLicenseVerificationBtn" onclick="handleSubmitLicenseVerification()" class="btn-primary w-full py-3.5 text-xs font-bold shadow-lg flex items-center justify-center gap-2">
+            <span>✓</span> Complete Two-Photo Verification
+          </button>
+          <button id="skipLicenseVerificationBtn" onclick="closeModal('licenseVerificationModal')" class="w-full py-2.5 text-slate-500 hover:text-slate-700 text-xs font-semibold">
+            Skip for now (verify before booking)
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 13: VIEW VERIFIED DRIVING LICENSE (2 PHOTOS)
+       ====================================================================== -->
+  <div id="viewLicenseModal" class="modal-overlay">
+    <div class="bottom-sheet max-w-lg mx-auto">
+      <div class="drag-pill"></div>
+
+      <!-- Header -->
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-black text-base text-slate-900">Driving License Photos</h3>
+            <span class="bg-emerald-100 text-emerald-800 font-bold text-[10px] px-2 py-0.5 rounded-full">
+              VERIFIED
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Approved digital identity on record.</p>
+        </div>
+        <button onclick="closeModal('viewLicenseModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold hover:bg-slate-200 transition-colors">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Cardholder</span>
+            <span id="viewLicenseCarholderName" class="font-extrabold text-sm text-slate-900">Alex Johnson</span>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">License No.</span>
+            <span id="viewLicenseNumberText" class="font-mono font-bold text-xs text-teal-800">KA-03-2022-0048192</span>
+          </div>
+        </div>
+
+        <!-- Front Side Large Display -->
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-extrabold text-slate-700 block">1. Front Photo (Name, Photo, Number)</span>
+          <div class="bg-slate-900/5 rounded-2xl p-2 border border-slate-200 flex items-center justify-center">
+            <img id="viewLicenseFrontImg" src="images/dl-front-sample.svg" alt="Front License" class="max-h-56 w-auto object-contain rounded-xl shadow-sm"/>
+          </div>
+        </div>
+
+        <!-- Back Side Large Display -->
+        <div class="space-y-1.5 pt-2">
+          <span class="text-[11px] font-extrabold text-slate-700 block">2. Back Photo (LMV Endorsements, Address, QR)</span>
+          <div class="bg-slate-900/5 rounded-2xl p-2 border border-slate-200 flex items-center justify-center">
+            <img id="viewLicenseBackImg" src="images/dl-back-sample.svg" alt="Back License" class="max-h-56 w-auto object-contain rounded-xl shadow-sm"/>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button onclick="closeModal('viewLicenseModal'); openLicenseVerificationModal();" class="flex-1 py-3 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 rounded-xl font-bold text-xs transition-colors">
+            Update / Re-Upload Photos
+          </button>
+          <button onclick="closeModal('viewLicenseModal')" class="btn-primary flex-1 py-3 rounded-xl font-bold text-xs shadow-md">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       FLOATING TOAST CONTAINER
+       ====================================================================== -->
+  <div id="toastContainer"></div>
+
+  <!-- JavaScript Scripts (Modular Architecture) -->
+  <script src="js/cars-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Initialize offers modal list on load
+    document.addEventListener("DOMContentLoaded", () => {
+      renderOffersScreen();
+    });
+  </script>
+</body>
+</html>
